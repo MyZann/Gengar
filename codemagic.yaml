@@ -1,0 +1,26 @@
+workflows:
+  ios-build:
+    name: Build iOS IPA
+    instance_type: mac_mini_m1
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build Unsigned App
+        script: |
+          xcodebuild clean build \
+            -project "FFPanel.xcodeproj" \
+            -scheme "FFPanel" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build
+      - name: Package to IPA
+        script: |
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app build/Payload
+          cd build
+          zip -r FFPanel.ipa Payload
+    artifacts:
+      - build/FFPanel.ipa
